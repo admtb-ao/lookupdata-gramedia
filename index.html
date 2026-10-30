@@ -423,6 +423,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3">
                         <div><span class="font-semibold text-gray-600">ID ORIN:</span> <span id="mdl-id" class="font-bold text-gray-800 ml-1"></span></div>
                         <div><span class="font-semibold text-gray-600">KODE BSOFT:</span> <span id="mdl-kode" class="font-bold text-gray-800 ml-1"></span></div>
+                        <div><span class="font-semibold text-gray-600">RACK:</span> <span id="mdl-rack" class="font-bold text-indigo-700 ml-1"></span></div>
                         <div class="sm:col-span-2"><span class="font-semibold text-gray-600">JUDUL ITEM:</span> <span id="mdl-judul" class="font-bold text-gray-800 ml-1"></span></div>
                         <div class="sm:col-span-2"><span class="font-semibold text-gray-600">PENGARANG:</span> <span id="mdl-pengarang" class="font-bold text-gray-800 ml-1"></span></div>
                         <div><span class="font-semibold text-gray-600">HARGA:</span> <span id="mdl-harga" class="font-bold text-gray-800 ml-1"></span></div>
@@ -585,6 +586,13 @@
         // Alias Finder Helper untuk RO Analytics
         const isQtyAlias = (str) => { let s = cleanStr(str); return s.includes('qty') || s.includes('quantity') || s.includes('jumlah') || s === 'pesan' || s === 'order'; };
         const isDateAlias = (str) => { let s = cleanStr(str); return s.includes('tanggal') || s.includes('date') || s === 'tgl'; };
+
+        // Ambil rack dari database master (kolom I), toleran terhadap variasi nama header.
+        const getRackValue = (row) => {
+            if (!row) return '';
+            const key = Object.keys(row).find(k => ['rack','rak','rack buku','lokasi rack','lokasi rak'].includes(String(k).trim().toLowerCase()));
+            return key ? String(row[key] ?? '').trim() : '';
+        };
 
         const isOrinAlias = (str) => {
             if (!str) return false;
@@ -1179,6 +1187,7 @@
                     return { 
                         'ID ORIN': match['ID ORIN'] || '', 
                         'KODE BSOFT': match['KODE BSOFT'] || '', 
+                        'RACK': getRackValue(match),
                         'JUDUL ITEM': match['JUDUL ITEM'] || '', 
                         'HARGA': match['HARGA'] !== undefined ? match['HARGA'] : '', 
                         'STOK BSOFT': match['STOK BSOFT'] !== undefined ? match['STOK BSOFT'] : '', 
@@ -1417,6 +1426,7 @@
                     return { 
                         'ID ORIN': match['ID ORIN'] || '', 
                         'KODE BSOFT': match['KODE BSOFT'] || '', 
+                        'RACK': getRackValue(match),
                         'JUDUL ITEM': match['JUDUL ITEM'] || '', 
                         'HARGA': match['HARGA'] !== undefined ? match['HARGA'] : '', 
                         'STOK BSOFT': match['STOK BSOFT'] !== undefined ? match['STOK BSOFT'] : '', 
@@ -1623,6 +1633,7 @@
                         
                         if (wants.orin) newRow['ID ORIN'] = finalId;
                         if (wants.bsoft) newRow['KODE BSOFT'] = match['KODE BSOFT'] || rawUserBsoft || '';
+                        newRow['RACK'] = getRackValue(match);
                         if (wants.judul) newRow['JUDUL ITEM'] = match['JUDUL ITEM'] || rawUserTitle || '';
                         if (wants.pengarang) newRow['PENGARANG'] = match['PENGARANG'] || '-';
                         if (wants.harga) newRow['HARGA'] = match['HARGA'] !== undefined ? match['HARGA'] : (rawUserPrice || '');
@@ -1975,6 +1986,7 @@
                         mergedObj.judul = judul;
                         mergedObj.pengarang = pengarang;
                         mergedObj.kodeBsoft = kodeBsoft;
+                        mergedObj.rack = getRackValue(dbMapByOrin[orin]);
                         mergedObj.kategori = kategori;
                         mergedObj.stokBsoft = stokBsoftVal;
                         mergedObj.stokGramedia = eoh;
@@ -2042,6 +2054,7 @@
                             judul: judul,
                             pengarang: pengarang,
                             kodeBsoft: kodeBsoft,
+                            rack: getRackValue(db1),
                             kategori: kategori,
                             stokBsoft: stokBsoftVal,
                             stokGramedia: eoh,
@@ -2106,6 +2119,7 @@
                 <th class="py-3 px-3 text-left">Judul Item</th>
                 <th class="py-3 px-3 border-l">ID ORIN</th>
                 <th class="py-3 px-3">KODE BSOFT</th>
+                <th class="py-3 px-3 bg-indigo-900 text-white">RACK</th>
                 <th class="py-3 px-3 bg-emerald-900 text-yellow-200">KATEGORI</th>`;
 
             if (isSingleMonth) {
@@ -2161,6 +2175,7 @@
                     </td>
                     <td class="py-2 px-3 border-b border-l font-mono text-gray-500">${row.orin}</td>
                     <td class="py-2 px-3 border-b font-mono font-bold text-emerald-700">${row.kodeBsoft}</td>
+                    <td class="py-2 px-3 border-b font-semibold text-indigo-700">${row.rack || '-'}</td>
                     <td class="py-2 px-3 border-b font-semibold text-purple-700 bg-emerald-50">${row.kategori || '-'}</td>`;
 
                 if (isSingleMonth) {
@@ -2235,12 +2250,12 @@
                 ["LAPORAN ANALISIS PENJUALAN BUKU & WARNING STOK KRITIS"],
                 ["Dicetak pada:", new Date().toLocaleDateString('id-ID')],
                 [],
-                ["Rank", "Judul Item", "Pengarang", "ID ORIN", "KODE BSOFT", "Kategori", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des", "TOTAL", "STOK BSOFT", "STOK AKHIR GRAMEDIA", "STATUS STOK"]
+                ["Rank", "Judul Item", "Pengarang", "ID ORIN", "KODE BSOFT", "RACK", "Kategori", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des", "TOTAL", "STOK BSOFT", "STOK AKHIR GRAMEDIA", "STATUS STOK"]
             ];
 
             currentAnalyticsData.forEach((r, i) => {
                 let statusStok = r.isCritical ? "⚠️ STOK KRITIS (Stok Bsoft < 100)" : "✅ Aman";
-                aoa.push([ i+1, r.judul, r.pengarang, r.orin, r.kodeBsoft, r.kategori, r.jan, r.feb, r.mar, r.apr, r.mei, r.jun, r.jul, r.ags, r.sep, r.okt, r.nov, r.des, r.total, r.stokBsoft, r.stokGramedia, statusStok ]);
+                aoa.push([ i+1, r.judul, r.pengarang, r.orin, r.kodeBsoft, r.rack || '', r.kategori, r.jan, r.feb, r.mar, r.apr, r.mei, r.jun, r.jul, r.ags, r.sep, r.okt, r.nov, r.des, r.total, r.stokBsoft, r.stokGramedia, statusStok ]);
             });
 
             const sheet = XLSX.utils.aoa_to_sheet(aoa);
@@ -2320,6 +2335,7 @@
                 let dbRow = dbMapByOrin[orinKey] || {};
                 
                 let kodeBsoft = dbRow['KODE BSOFT'] || '-';
+                let rack = getRackValue(dbRow) || '-';
                 let harga = parseNum(dbRow['HARGA']);
                 let stokBsoft = parseNum(dbRow['STOK BSOFT']);
                 let kategori = dbRow['KATEGORI'] || '-';
@@ -2348,6 +2364,7 @@
                     [],
                     ["ID ORIN:", item.idOrin],
                     ["KODE BSOFT:", kodeBsoft],
+                    ["RACK:", rack],
                     ["JUDUL ITEM:", item.judul],
                     ["PENGARANG:", pengarang],
                     ["HARGA:", String(harga)],
@@ -2462,9 +2479,11 @@
             
             let dbMatch = dbMapByOrin[cleanStr(idOrin)];
             let kategoriVal = dbMatch ? (dbMatch['KATEGORI'] || '-') : '-';
+            let rackVal = getRackValue(dbMatch) || '-';
             let pengarangVal = dbMatch ? (dbMatch['PENGARANG'] || '-') : '-';
             
             document.getElementById('mdl-kategori').innerText = kategoriVal;
+            const rackEl = document.getElementById('mdl-rack'); if (rackEl) rackEl.innerText = rackVal;
             document.getElementById('mdl-pengarang').innerText = pengarangVal;
             
             const tbody = document.getElementById('detailBody'); const now = new Date();
@@ -2592,6 +2611,7 @@
                 ["HARGA:", String(document.getElementById('mdl-harga').innerText)], 
                 ["STOK BSOFT:", String(document.getElementById('mdl-stokbsoft').innerText)], 
                 ["KATEGORI:", document.getElementById('mdl-kategori').innerText],
+                ["RACK:", (document.getElementById('mdl-rack')?.innerText || '-')],
                 ["TOTAL SOLD:", String(document.getElementById('mdl-totalsold').innerText)], 
                 ["TOTAL EOH:", String(document.getElementById('mdl-totaleoh').innerText)], [],
                 ["Nama Toko", "Cabang Referensi", "SOLD (TERJUAL BULAN INI)", "EOH (STOK AKHIR GRAMEDIA)"]
