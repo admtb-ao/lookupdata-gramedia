@@ -429,6 +429,7 @@
                         <div><span class="font-semibold text-gray-600">HARGA:</span> <span id="mdl-harga" class="font-bold text-gray-800 ml-1"></span></div>
                         <div><span class="font-semibold text-gray-600">STOK BSOFT:</span> <span id="mdl-stokbsoft" class="font-bold text-gray-800 ml-1"></span></div>
                         <div class="sm:col-span-2"><span class="font-semibold text-gray-600">KATEGORI:</span> <span id="mdl-kategori" class="font-bold text-purple-700 ml-1"></span></div>
+                        <div class="sm:col-span-2"><span class="font-semibold text-gray-600">DEPARTEMENT:</span> <span id="mdl-departement" class="font-bold text-teal-700 ml-1"></span></div>
                         <div><span class="font-semibold text-gray-600">TOTAL SOLD:</span> <span id="mdl-totalsold" class="font-bold text-blue-700 ml-1"></span></div>
                         <div><span class="font-semibold text-gray-600">TOTAL EOH:</span> <span id="mdl-totaleoh" class="font-bold text-green-700 ml-1"></span></div>
                     </div>
@@ -575,6 +576,7 @@
         const csvUrlRo = `https://docs.google.com/spreadsheets/d/${sheetIdRo}/export?format=csv`;
 
         const cleanStr = (str) => { return str ? String(str).trim().toLowerCase() : ""; };
+        const getDepartmentValue = (row) => { if (!row) return ''; const key = Object.keys(row).find(k => ['DEPARTEMENT','DEPARTMENT','DEPARTEMEN'].includes(String(k).trim().toUpperCase())); return key && row[key] != null ? String(row[key]).trim() : ''; };
         const parseNum = (val) => {
             if (!val) return 0;
             let s = String(val).trim();
@@ -1194,6 +1196,7 @@
                         'HARGA': match['HARGA'] !== undefined ? match['HARGA'] : '', 
                         'STOK BSOFT': match['STOK BSOFT'] !== undefined ? match['STOK BSOFT'] : '', 
                         'KATEGORI': match['KATEGORI'] || '',
+                        'DEPARTEMENT': getDepartmentValue(match),
                         'SOLD (TERJUAL BULAN INI)': totalSold, 
                         'EOH (STOK AKHIR GRAMEDIA)': totalEoh, 
                         'AKSI': 'DETAIL_BUKU',
@@ -1417,6 +1420,7 @@
                         cleanStr(dbRow['KODE BSOFT']).includes(term) || 
                         cleanStr(dbRow['JUDUL ITEM']).includes(term) ||
                         cleanStr(dbRow['KATEGORI']).includes(term) ||
+                        cleanStr(getDepartmentValue(dbRow)).includes(term) ||
                         cleanStr(dbRow['PENGARANG']).includes(term)
                     );
                 });
@@ -1433,6 +1437,7 @@
                         'HARGA': match['HARGA'] !== undefined ? match['HARGA'] : '', 
                         'STOK BSOFT': match['STOK BSOFT'] !== undefined ? match['STOK BSOFT'] : '', 
                         'KATEGORI': match['KATEGORI'] || '',
+                        'DEPARTEMENT': getDepartmentValue(match),
                         'SOLD (TERJUAL BULAN INI)': totalSold, 
                         'EOH (STOK AKHIR GRAMEDIA)': totalEoh, 
                         'AKSI': 'DETAIL_BUKU',
@@ -2481,10 +2486,12 @@
             
             let dbMatch = dbMapByOrin[cleanStr(idOrin)];
             let kategoriVal = dbMatch ? (dbMatch['KATEGORI'] || '-') : '-';
+            let departementVal = getDepartmentValue(dbMatch) || '-';
             let rackVal = getRackValue(dbMatch) || '-';
             let pengarangVal = dbMatch ? (dbMatch['PENGARANG'] || '-') : '-';
             
             document.getElementById('mdl-kategori').innerText = kategoriVal;
+            const departmentEl = document.getElementById('mdl-departement'); if (departmentEl) departmentEl.innerText = departementVal;
             const rackEl = document.getElementById('mdl-rack'); if (rackEl) rackEl.innerText = rackVal;
             document.getElementById('mdl-pengarang').innerText = pengarangVal;
             
