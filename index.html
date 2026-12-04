@@ -118,6 +118,18 @@
                     <button onclick="searchBySelectedCategories()" class="mt-3 w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-6 rounded-lg shadow transition text-xs flex items-center justify-center gap-2">
                         ✨ Tampilkan Berdasarkan Multi-Kategori yang Dipilih
                     </button>
+                    <div class="mt-4 pt-4 border-t border-blue-100">
+                        <label for="department-filter-select" class="block text-xs md:text-sm font-bold text-blue-900 mb-2">🏢 Filter Khusus DEPARTEMENT:</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <select id="department-filter-select" class="w-full border border-gray-300 p-2.5 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Semua Departement</option>
+                            </select>
+                            <button onclick="searchManual()" class="w-full sm:w-auto bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 px-5 rounded-lg shadow text-xs whitespace-nowrap">
+                                🔎 Tarik Data Departement
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mt-1">Pilih satu departement, lalu klik tombol. Kolom pencarian di atas boleh dikosongkan agar semua buku dari departement tersebut ditampilkan.</p>
+                    </div>
                 </div>
             </div>
 
@@ -577,7 +589,11 @@
         const csvUrlRo = `https://docs.google.com/spreadsheets/d/${sheetIdRo}/export?format=csv`;
 
         const cleanStr = (str) => { return str ? String(str).trim().toLowerCase() : ""; };
-        const getDepartmentValue = (row) => { if (!row) return ''; const key = Object.keys(row).find(k => ['DEPARTEMENT','DEPARTMENT','DEPARTEMEN'].includes(String(k).trim().toUpperCase())); return key && row[key] != null ? String(row[key]).trim() : ''; };
+        const getDepartmentValue = (row) => {
+            if (!row) return '';
+            const key = Object.keys(row).find(k => ['DEPARTEMENT','DEPARTMENT','DEPARTEMEN'].includes(String(k).replace(/^\\uFEFF/, '').trim().toUpperCase()));
+            return key && row[key] != null ? String(row[key]).trim() : '';
+        };
         const parseNum = (val) => {
             if (!val) return 0;
             let s = String(val).trim();
@@ -1160,13 +1176,25 @@
             const container = document.getElementById('category-checkbox-container');
             if(!container) return;
             container.innerHTML = '';
-            
+
             Array.from(availableCategories).sort().forEach((cat, index) => {
                 let label = document.createElement('label');
                 label.className = "flex items-center gap-2 cursor-pointer hover:text-blue-600 truncate";
                 label.innerHTML = `<input type="checkbox" name="cat-filter" value="${escapeAttr(cat)}" class="w-4 h-4 text-emerald-600 rounded"> <span title="${escapeAttr(cat)}">${cat}</span>`;
                 container.appendChild(label);
             });
+
+            const departmentSelect = document.getElementById('department-filter-select');
+            if (departmentSelect) {
+                const departments = [...new Set(database.map(row => getDepartmentValue(row).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+                departmentSelect.innerHTML = '<option value="">Semua Departement</option>';
+                departments.forEach(department => {
+                    const option = document.createElement('option');
+                    option.value = department;
+                    option.textContent = department;
+                    departmentSelect.appendChild(option);
+                });
+            }
         }
 
         function toggleAllCategories(status) {
@@ -1410,22 +1438,20 @@
             if (database.length === 0) return alert("Database belum siap.");
             const rawVal = document.getElementById('manual-search-input').value;
             const searchTerms = rawVal.toLowerCase().split(',').map(s => s.trim()).filter(s => s);
+            const selectedDepartment = cleanStr(document.getElementById('department-filter-select')?.value || '');
 
-            let matches = [];
-            if (searchTerms.length === 0) {
-                matches = database;
-            } else {
-                matches = database.filter(dbRow => {
-                    return searchTerms.some(term => 
-                        cleanStr(dbRow['ID ORIN']).includes(term) || 
-                        cleanStr(dbRow['KODE BSOFT']).includes(term) || 
-                        cleanStr(dbRow['JUDUL ITEM']).includes(term) ||
-                        cleanStr(dbRow['KATEGORI']).includes(term) ||
-                        cleanStr(getDepartmentValue(dbRow)).includes(term) ||
-                        cleanStr(dbRow['PENGARANG']).includes(term)
-                    );
-                });
-            }
+            let matches = database.filter(dbRow => {
+                const departmentMatches = !selectedDepartment || cleanStr(getDepartmentValue(dbRow)) === selectedDepartment;
+                const keywordMatches = searchTerms.length === 0 || searchTerms.some(term =>
+                    cleanStr(dbRow['ID ORIN']).includes(term) ||
+                    cleanStr(dbRow['KODE BSOFT']).includes(term) ||
+                    cleanStr(dbRow['JUDUL ITEM']).includes(term) ||
+                    cleanStr(dbRow['KATEGORI']).includes(term) ||
+                    cleanStr(getDepartmentValue(dbRow)).includes(term) ||
+                    cleanStr(dbRow['PENGARANG']).includes(term)
+                );
+                return departmentMatches && keywordMatches;
+            });
 
             if (matches.length > 0) {
                 processedData = matches.map(match => {
@@ -2547,7 +2573,7 @@
             records.forEach(st => {
                 const idOrin = st.rawOrin || ''; const valSold = st.sold || 0; const valEoh = st.eoh || 0;
                 if (valSold > 0 || valEoh > 0) {
-                    let dbMatch = dbMapByOrin[cleanStr(idOrin)];
+                    let dbMatch = dbMapByOrin[cleanStr(idOrin)] || database.find(row => cleanStr(row['ID ORIN']) === cleanStr(idOrin));
                     let judulItem = dbMatch ? (dbMatch['JUDUL ITEM'] || '-') : (st.judulItem || '-');
                     let harga = dbMatch && dbMatch['HARGA'] !== undefined ? dbMatch['HARGA'] : '-';
                     let kodeBsoft = dbMatch ? (dbMatch['KODE BSOFT'] || '-') : '-';
@@ -2651,19 +2677,40 @@
         }
 
         function exportStoreDetailToExcel() {
-            const tbody = document.getElementById('storeDetailBody'); const rows = tbody.querySelectorAll('tr');
-            if (rows.length === 0 || (rows.length === 1 && rows[0].innerText.includes("Tidak ada"))) return alert("Tidak ada data untuk di-export.");
-            const toNum = (val) => { let str = String(val).trim(); if (str === '' || str === '-') return str; let num = Number(str); return isNaN(num) ? str : num; };
-            let aoa = [
-                ["LAPORAN DATA & STOK TOKO"], ["Dicetak pada:", document.getElementById('store-pdf-print-date').innerText], [],
-                ["LOKASI TOKO:", document.getElementById('mdl-store-name').innerText], 
-                ["TOTAL SOLD:", String(document.getElementById('store-mdl-totalsold').innerText)], 
-                ["TOTAL EOH:", String(document.getElementById('store-mdl-totaleoh').innerText)], [],
+            if (!currentValidRecords || currentValidRecords.length === 0) return alert("Tidak ada data untuk di-export.");
+            const toNum = (val) => {
+                if (val === '' || val === null || val === undefined || val === '-') return val ?? '';
+                const num = Number(val);
+                return Number.isNaN(num) ? val : num;
+            };
+            const aoa = [
+                ["LAPORAN DATA & STOK TOKO"],
+                ["Dicetak pada:", document.getElementById('store-pdf-print-date').innerText],
+                [],
+                ["LOKASI TOKO:", document.getElementById('mdl-store-name').innerText],
+                ["TOTAL SOLD:", String(document.getElementById('store-mdl-totalsold').innerText)],
+                ["TOTAL EOH:", String(document.getElementById('store-mdl-totaleoh').innerText)],
+                [],
                 ["ID ORIN", "Judul Item", "Harga", "Stok BSOFT", "Kategori", "DEPARTEMENT", "RACK", "SOLD (TERJUAL BULAN INI)", "EOH (STOK AKHIR GRAMEDIA)"]
             ];
-            rows.forEach(row => { let cols = row.querySelectorAll('td'); if (cols.length === 9) aoa.push([ cols[0].innerText, cols[1].innerText, toNum(cols[2].innerText), toNum(cols[3].innerText), cols[4].innerText, cols[5].innerText, cols[6].innerText, toNum(cols[7].innerText), toNum(cols[8].innerText) ]); });
-            const sheet = XLSX.utils.aoa_to_sheet(aoa); sheet['!cols'] = getColWidths(aoa, true);
-            const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, sheet, "Data_Buku_Toko"); XLSX.writeFile(workbook, currentStoreFileName + ".xlsx");
+            currentValidRecords.forEach(item => {
+                aoa.push([
+                    item.idOrin || '',
+                    item.judulItem || '-',
+                    toNum(item.harga),
+                    toNum(item.stokBsoft),
+                    item.kategori || '-',
+                    item.departement || '-',
+                    item.rack || '-',
+                    toNum(item.valSold),
+                    toNum(item.valEoh)
+                ]);
+            });
+            const sheet = XLSX.utils.aoa_to_sheet(aoa);
+            sheet['!cols'] = getColWidths(aoa, true);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, sheet, "Data_Buku_Toko");
+            XLSX.writeFile(workbook, currentStoreFileName + ".xlsx");
         }
         
         function exportStoreDetailToPDF() {
