@@ -2273,7 +2273,7 @@
             });
 
             const sheet = XLSX.utils.aoa_to_sheet(aoa);
-            let cols = [{wch:5}, {wch:40}, {wch:25}, {wch:12}, {wch:20}, {wch:18}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:10}, {wch:15}, {wch:22}, {wch:30}];
+            let cols = [{wch:5}, {wch:40}, {wch:25}, {wch:12}, {wch:20}, {wch:18}, {wch:22}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:6}, {wch:10}, {wch:15}, {wch:22}, {wch:30}];
             sheet['!cols'] = cols;
 
             if (sheet["A1"]) sheet["A1"].s = { font: { bold: true, sz: 14 } };
@@ -2290,7 +2290,7 @@
                 font: { bold: true, color: { rgb: "991B1B" } } 
             };
 
-            for(let C = 0; C <= 21; C++) {
+            for(let C = 0; C <= 22; C++) {
                 let cellRef = XLSX.utils.encode_cell({c: C, r: 3});
                 if(sheet[cellRef]) sheet[cellRef].s = headerStyle;
             }
@@ -2298,7 +2298,7 @@
             currentAnalyticsData.forEach((r, i) => {
                 let rowIndex = 4 + i;
                 if(r.isCritical) {
-                    for(let C = 0; C <= 21; C++) {
+                    for(let C = 0; C <= 22; C++) {
                         let cellRef = XLSX.utils.encode_cell({c: C, r: rowIndex});
                         if(sheet[cellRef]) sheet[cellRef].s = criticalStyle;
                     }
