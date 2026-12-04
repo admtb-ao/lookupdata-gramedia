@@ -1951,6 +1951,7 @@
                     let judul = match ? (match['JUDUL ITEM'] || rawJudul) : (rawJudul || 'Tanpa Judul');
                     let pengarang = match ? (match['PENGARANG'] || '-') : '-';
                     let kategori = match ? (match['KATEGORI'] || rawKategori) : (rawKategori || '-');
+                    let departement = getDepartmentValue(match) || '-';
                     
                     if (!judul.trim() || cleanStr(judul).includes('obral')) return;
 
@@ -1995,6 +1996,7 @@
                         mergedObj.kodeBsoft = kodeBsoft;
                         mergedObj.rack = getRackValue(dbMapByOrin[orin]);
                         mergedObj.kategori = kategori;
+                        mergedObj.departement = departement;
                         mergedObj.stokBsoft = stokBsoftVal;
                         mergedObj.stokGramedia = eoh;
                         mergedObj.jan = db4.jan; mergedObj.feb = db4.feb; mergedObj.mar = db4.mar;
@@ -2020,6 +2022,7 @@
 
                     let pengarang = db1['PENGARANG'] ? String(db1['PENGARANG']) : "-";
                     let kategori = db1['KATEGORI'] ? String(db1['KATEGORI']) : "-";
+                    let departement = getDepartmentValue(db1) || '-';
 
                     let db2 = calcStoreData(orin);     
                     let db4 = monthlySalesMap[orin] || {jan:0, feb:0, mar:0, apr:0, mei:0, jun:0, jul:0, ags:0, sep:0, okt:0, nov:0, des:0}; 
@@ -2063,6 +2066,7 @@
                             kodeBsoft: kodeBsoft,
                             rack: getRackValue(db1),
                             kategori: kategori,
+                            departement: departement,
                             stokBsoft: stokBsoftVal,
                             stokGramedia: eoh,
                             jan: db4.jan, feb: db4.feb, mar: db4.mar, apr: db4.apr, mei: db4.mei, jun: db4.jun, 
@@ -2127,7 +2131,8 @@
                 <th class="py-3 px-3 border-l">ID ORIN</th>
                 <th class="py-3 px-3">KODE BSOFT</th>
                 <th class="py-3 px-3 bg-indigo-900 text-white">RACK</th>
-                <th class="py-3 px-3 bg-emerald-900 text-yellow-200">KATEGORI</th>`;
+                <th class="py-3 px-3 bg-emerald-900 text-yellow-200">KATEGORI</th>
+                <th class="py-3 px-3 bg-teal-900 text-white">DEPARTEMENT</th>`;
 
             if (isSingleMonth) {
                 let monthNames = {JAN:'Januari', FEB:'Februari', MAR:'Maret', APR:'April', MEI:'Mei', JUN:'Juni', JUL:'Juli', AGS:'Agustus', SEP:'September', OKT:'Oktober', NOV:'November', DES:'Desember'};
@@ -2183,7 +2188,8 @@
                     <td class="py-2 px-3 border-b border-l font-mono text-gray-500">${row.orin}</td>
                     <td class="py-2 px-3 border-b font-mono font-bold text-emerald-700">${row.kodeBsoft}</td>
                     <td class="py-2 px-3 border-b font-semibold text-indigo-700">${row.rack || '-'}</td>
-                    <td class="py-2 px-3 border-b font-semibold text-purple-700 bg-emerald-50">${row.kategori || '-'}</td>`;
+                    <td class="py-2 px-3 border-b font-semibold text-purple-700 bg-emerald-50">${row.kategori || '-'}</td>
+                    <td class="py-2 px-3 border-b font-semibold text-teal-700">${row.departement || '-'}</td>`;
 
                 if (isSingleMonth) {
                     html += `<td class="py-2 px-4 border-b border-l border-r border-emerald-200 font-black text-sm">${row.valFokus}</td>`;
@@ -2257,12 +2263,12 @@
                 ["LAPORAN ANALISIS PENJUALAN BUKU & WARNING STOK KRITIS"],
                 ["Dicetak pada:", new Date().toLocaleDateString('id-ID')],
                 [],
-                ["Rank", "Judul Item", "Pengarang", "ID ORIN", "KODE BSOFT", "RACK", "Kategori", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des", "TOTAL", "STOK BSOFT", "STOK AKHIR GRAMEDIA", "STATUS STOK"]
+                ["Rank", "Judul Item", "Pengarang", "ID ORIN", "KODE BSOFT", "RACK", "Kategori", "DEPARTEMENT", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des", "TOTAL", "STOK BSOFT", "STOK AKHIR GRAMEDIA", "STATUS STOK"]
             ];
 
             currentAnalyticsData.forEach((r, i) => {
                 let statusStok = r.isCritical ? "⚠️ STOK KRITIS (Stok Bsoft < 100)" : "✅ Aman";
-                aoa.push([ i+1, r.judul, r.pengarang, r.orin, r.kodeBsoft, r.rack || '', r.kategori, r.jan, r.feb, r.mar, r.apr, r.mei, r.jun, r.jul, r.ags, r.sep, r.okt, r.nov, r.des, r.total, r.stokBsoft, r.stokGramedia, statusStok ]);
+                aoa.push([ i+1, r.judul, r.pengarang, r.orin, r.kodeBsoft, r.rack || '', r.kategori, r.departement || '', r.jan, r.feb, r.mar, r.apr, r.mei, r.jun, r.jul, r.ags, r.sep, r.okt, r.nov, r.des, r.total, r.stokBsoft, r.stokGramedia, statusStok ]);
             });
 
             const sheet = XLSX.utils.aoa_to_sheet(aoa);
@@ -2346,6 +2352,7 @@
                 let harga = parseNum(dbRow['HARGA']);
                 let stokBsoft = parseNum(dbRow['STOK BSOFT']);
                 let kategori = dbRow['KATEGORI'] || '-';
+                let departement = getDepartmentValue(dbRow) || '-';
                 let pengarang = dbRow['PENGARANG'] || '-';
 
                 const stores = storeRecordsByOrin[orinKey] || [];
@@ -2377,6 +2384,7 @@
                     ["HARGA:", String(harga)],
                     ["STOK BSOFT:", String(stokBsoft)],
                     ["KATEGORI:", kategori],
+                    ["DEPARTEMENT:", departement],
                     ["TOTAL SOLD:", String(sumSold)],
                     ["TOTAL EOH:", String(sumEoh)],
                     [],
@@ -2544,8 +2552,9 @@
                     let kodeBsoft = dbMatch ? (dbMatch['KODE BSOFT'] || '-') : '-';
                     let stokBsoft = dbMatch && dbMatch['STOK BSOFT'] !== undefined ? dbMatch['STOK BSOFT'] : '-';
                     let kategori = dbMatch ? (dbMatch['KATEGORI'] || '-') : '-';
+                    let departement = getDepartmentValue(dbMatch) || '-';
                     let rack = getRackValue(dbMatch) || '-';
-                    validRecords.push({ idOrin, judulItem, harga, stokBsoft, kategori, rack, valSold, valEoh, kodeBsoft, namaToko });
+                    validRecords.push({ idOrin, judulItem, harga, stokBsoft, kategori, departement, rack, valSold, valEoh, kodeBsoft, namaToko });
                 }
             });
 
@@ -2554,11 +2563,11 @@
             
             validRecords.forEach(item => {
                 sumStoreSold += item.valSold; sumStoreEoh += item.valEoh;
-                htmlChunks.push(`<tr class="hover:bg-purple-50"><td class="py-2 px-2 text-left border-b border-r text-xs font-mono text-gray-500">${item.idOrin}</td><td class="py-2 px-3 text-left border-b font-semibold text-xs whitespace-normal leading-tight text-gray-800 w-1/3">${item.judulItem}</td><td class="py-2 px-2 text-center border-b border-l text-xs">${item.harga}</td><td class="py-2 px-2 text-center border-b border-l text-xs font-bold text-gray-700">${item.stokBsoft}</td><td class="py-2 px-2 text-center border-b border-l text-xs font-semibold text-purple-700">${item.kategori}</td><td class="py-2 px-2 text-center border-b border-l text-xs font-semibold text-indigo-700">${item.rack || '-'}</td><td class="py-2 px-2 font-bold border-b border-l text-blue-600 text-center text-sm">${item.valSold}</td><td class="py-2 px-2 font-bold border-b border-l text-green-600 text-center text-sm">${item.valEoh}</td></tr>`);
+                htmlChunks.push(`<tr class="hover:bg-purple-50"><td class="py-2 px-2 text-left border-b border-r text-xs font-mono text-gray-500">${item.idOrin}</td><td class="py-2 px-3 text-left border-b font-semibold text-xs whitespace-normal leading-tight text-gray-800 w-1/3">${item.judulItem}</td><td class="py-2 px-2 text-center border-b border-l text-xs">${item.harga}</td><td class="py-2 px-2 text-center border-b border-l text-xs font-bold text-gray-700">${item.stokBsoft}</td><td class="py-2 px-2 text-center border-b border-l text-xs font-semibold text-purple-700">${item.kategori}</td><td class="py-2 px-2 text-center border-b border-l text-xs font-semibold text-teal-700">${item.departement || '-'}</td><td class="py-2 px-2 text-center border-b border-l text-xs font-semibold text-indigo-700">${item.rack || '-'}</td><td class="py-2 px-2 font-bold border-b border-l text-blue-600 text-center text-sm">${item.valSold}</td><td class="py-2 px-2 font-bold border-b border-l text-green-600 text-center text-sm">${item.valEoh}</td></tr>`);
             });
             
             document.getElementById('store-mdl-totalsold').innerText = sumStoreSold; document.getElementById('store-mdl-totaleoh').innerText = sumStoreEoh;
-            if (validRecords.length === 0) tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-gray-500 italic text-center text-sm">Tidak ada stok.</td></tr>`;
+            if (validRecords.length === 0) tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-gray-500 italic text-center text-sm">Tidak ada stok.</td></tr>`;
             else tbody.innerHTML = htmlChunks.join('');
             
             document.getElementById('storeModal').classList.remove('hidden');
@@ -2649,9 +2658,9 @@
                 ["LOKASI TOKO:", document.getElementById('mdl-store-name').innerText], 
                 ["TOTAL SOLD:", String(document.getElementById('store-mdl-totalsold').innerText)], 
                 ["TOTAL EOH:", String(document.getElementById('store-mdl-totaleoh').innerText)], [],
-                ["ID ORIN", "Judul Item", "Harga", "Stok BSOFT", "Kategori", "RACK", "SOLD (TERJUAL BULAN INI)", "EOH (STOK AKHIR GRAMEDIA)"]
+                ["ID ORIN", "Judul Item", "Harga", "Stok BSOFT", "Kategori", "DEPARTEMENT", "RACK", "SOLD (TERJUAL BULAN INI)", "EOH (STOK AKHIR GRAMEDIA)"]
             ];
-            rows.forEach(row => { let cols = row.querySelectorAll('td'); if (cols.length === 8) aoa.push([ cols[0].innerText, cols[1].innerText, toNum(cols[2].innerText), toNum(cols[3].innerText), cols[4].innerText, cols[5].innerText, toNum(cols[6].innerText), toNum(cols[7].innerText) ]); });
+            rows.forEach(row => { let cols = row.querySelectorAll('td'); if (cols.length === 9) aoa.push([ cols[0].innerText, cols[1].innerText, toNum(cols[2].innerText), toNum(cols[3].innerText), cols[4].innerText, cols[5].innerText, cols[6].innerText, toNum(cols[7].innerText), toNum(cols[8].innerText) ]); });
             const sheet = XLSX.utils.aoa_to_sheet(aoa); sheet['!cols'] = getColWidths(aoa, true);
             const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, sheet, "Data_Buku_Toko"); XLSX.writeFile(workbook, currentStoreFileName + ".xlsx");
         }
