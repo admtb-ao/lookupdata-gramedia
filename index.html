@@ -498,6 +498,7 @@
                                 <th class="py-2 md:py-3 px-2 border-l">Harga</th>
                                 <th class="py-2 md:py-3 px-2 border-l">Stok BSOFT</th>
                                 <th class="py-2 md:py-3 px-2 border-l">Kategori</th>
+                                <th class="py-2 md:py-3 px-2 border-l">DEPARTEMENT</th>
                                 <th class="py-2 md:py-3 px-2 border-l">Rack</th>
                                 <th class="py-2 md:py-3 px-2 border-l">SOLD (TERJUAL BULAN INI)</th>
                                 <th class="py-2 md:py-3 px-2 border-l">EOH (STOK AKHIR GRAMEDIA)</th>
@@ -1965,7 +1966,7 @@
 
                     let isMatch = true;
                     if (keyword) {
-                        isMatch = cleanStr(orin).includes(keyword) || cleanStr(judul).includes(keyword) || cleanStr(kodeBsoft).includes(keyword) || cleanStr(kategori).includes(keyword) || cleanStr(pengarang).includes(keyword);
+                        isMatch = cleanStr(orin).includes(keyword) || cleanStr(judul).includes(keyword) || cleanStr(kodeBsoft).includes(keyword) || cleanStr(kategori).includes(keyword) || cleanStr(departement).includes(keyword) || cleanStr(pengarang).includes(keyword);
                     }
 
                     if (isMatch) {
@@ -2035,7 +2036,7 @@
 
                     let isMatch = true;
                     if (keyword) {
-                        isMatch = cleanStr(orin).includes(keyword) || cleanStr(judul).includes(keyword) || cleanStr(kodeBsoft).includes(keyword) || cleanStr(kategori).includes(keyword) || cleanStr(pengarang).includes(keyword);
+                        isMatch = cleanStr(orin).includes(keyword) || cleanStr(judul).includes(keyword) || cleanStr(kodeBsoft).includes(keyword) || cleanStr(kategori).includes(keyword) || cleanStr(departement).includes(keyword) || cleanStr(pengarang).includes(keyword);
                     }
 
                     if (isMatch) {
