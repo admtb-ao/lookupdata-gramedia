@@ -591,7 +591,7 @@
         const cleanStr = (str) => { return str ? String(str).trim().toLowerCase() : ""; };
         const getDepartmentValue = (row) => {
             if (!row) return '';
-            const key = Object.keys(row).find(k => ['DEPARTEMENT','DEPARTMENT','DEPARTEMEN'].includes(String(k).replace(/^\\uFEFF/, '').trim().toUpperCase()));
+            const key = Object.keys(row).find(k => ['DEPARTEMENT','DEPARTMENT','DEPARTEMEN'].includes(String(k).replace(/^\uFEFF/, '').trim().toUpperCase()));
             return key && row[key] != null ? String(row[key]).trim() : '';
         };
         const parseNum = (val) => {
